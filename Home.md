@@ -36,8 +36,10 @@ MPI flat model asynchronous
 Implements MPI asynchronous as a flat MPI (single threaded) model.
 -	Comm free gradients
 Implements a hypothetical zero communication model. Represents the theoretical limit. Does not scale linearly due to the additional computational effort for computing halo mesh data and due to the load imbalance on the coarse multigrid levels (caused by mesh aggregation) Assumption of ideal network interface with infinite bandwidth and zero latency managed by an ideal communication library producing zero overhead/interference from its runtime system. Used as baseline value in speedup plots. 
+
 ## Results
-We have evaluated the CFD proxyon Xeon and  Xeon Phi on state of the art Infiniband FDR fat tree topology. We have used all cores (and all available threads) of a node in all implementations.  The CFD Proxy has been implemented as highly scalable hybrid OpenMP/MPI/GASPI application and usually uses  a single rank per MPI/GASPI cc-numa domain (or per Xeon Phi card).  
+
+We have evaluated the CFD proxy on Xeon and  Xeon Phi on state of the art Infiniband FDR fat tree topology. We have used all cores (and all available threads) of a node in all implementations.  The CFD Proxy has been implemented as highly scalable hybrid OpenMP/MPI/GASPI application and usually uses  a single rank per MPI/GASPI cc-numa domain (or per Xeon Phi card).  
 The CFD proxy in principle allows to test arbitrary multgrid cycles. We here consider a 3V multgrid cycle with 3 smoother steps per mesh level (2nd lvl smoothing both up/down) and present corresponding results for all implementations in Fig.1/2. 
 On average the number of mesh points shrinks by a factor of 7.5 per multigrid mesh level. For the F6 mesh with 2 million points and 7680 threads on 32 Xeon Phi cards we hence have around 260 mesh points per thread for the first (finest level) of the mesh, around 24 mesh  points per thread for the next coarser second level of the mesh and around 5 points per thread for the third level of the mesh. 
 
