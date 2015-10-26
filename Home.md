@@ -40,6 +40,8 @@ Implements a hypothetical zero communication model. Represents the theoretical l
 We have evaluated the CFD proxy on Xeon and  Xeon Phi on state of the art Infiniband FDR fat tree topology. We have used all cores (and all available threads) of a node in all implementations.  The CFD Proxy has been implemented as highly scalable hybrid OpenMP/MPI/GASPI application and usually uses  a single rank per MPI/GASPI cc-numa domain (or per Xeon Phi card).  
 The CFD proxy in principle allows to test arbitrary multgrid cycles. We here consider a 3V multgrid cycle with 3 smoother steps per mesh level (2nd lvl smoothing both up/down) and present corresponding results for all implementations. 
 
+![F6 2 mio Mesh Points](https://github.com/csimmend/CFD-Proxy/wiki/cfd-proxyc38d.png)
+
 On average the number of mesh points shrinks by a factor of 7.5 per multigrid mesh level. For the F6 mesh with 2 million points and 7680 threads on 32 Xeon Phi cards we hence have around 260 mesh points per thread for the first (finest level) of the mesh, around 24 mesh  points per thread for the next coarser second level of the mesh and around 5 points per thread for the third level of the mesh.  Speedup is measured against comm_free_gradients @ 240 threads on a single Xeon Phi card. 
 
 
@@ -52,13 +54,12 @@ We  encourage the HPC community to provide new patterns or improve existing ones
 We are happy to include all those  patterns/implementations in this CFD Proxy Release.
 
 ## Related Documentation
-MPI
-http://www.mpi-forum.org/docs/mpi-3.0/mpi30-report.pdf (MPI API)
-http://www.open-mpi.org/ (MPI Release)
-http://mvapich.cse.ohio-state.edu/news/https://computing.llnl.gov/tutorials/mpi/ (Tutorial)
-GASPI 
-http://www.gpi-site.com/gpi2/gaspi/ (GASPI API )
-https://github.com/cc-hpc-itwm/GPI-2 (GPI2 release, implements GASPI)
-https://github.com/cc-hpc-itwm/GPI-2/tree/next/tutorial (Tutorial)
-
+### MPI
+- http://www.mpi-forum.org/docs/mpi-3.0/mpi30-report.pdf (MPI API)
+- http://www.open-mpi.org/ (MPI Release)
+- http://mvapich.cse.ohio-state.edu/news/https://computing.llnl.gov/tutorials/mpi/ (Tutorial)
+### GASPI 
+- http://www.gpi-site.com/gpi2/gaspi/ (GASPI API )
+- https://github.com/cc-hpc-itwm/GPI-2 (GPI2 release, implements GASPI)
+- https://github.com/cc-hpc-itwm/GPI-2/tree/next/tutorial (Tutorial)
 
