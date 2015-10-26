@@ -8,8 +8,6 @@ The edges/faces of the distributed mesh are re-sorted according to whether or no
 The actual CFD kernel we here implement is a green gauss gradient calculation with a subsequent halo exchange and subsequent flux computation. In order to maximize scalar efficiency we have split the thread domains into sub domains (colors) which fit in the L2 cache.  We perform strip mining on these colors both with respect to initialized and finalized points (for details see gradients.c).
 For an efficient overlap of computation with communication we want to trigger the communication as early as possible. When preprocessing the mesh we hence mark up all finalized points per color which belong to the mesh halo. The thread which completes the final update (for a specific communication partner) on these halo points then triggers the corresponding communication – either via MPI_Isend, MPI_Put or gaspi_write_notify. We note that while this method allows for a maximal overlap of communication and computation, it either requires a full MPI_THREAD_MULTIPLE or a MPI_THREAD_SERIALIZED MPI version. For the latter version we have encapsulated the actual MPI_Isend and MPI_Put in an OpenMP critical section.
 
-
-
 ## Implementations 
 We have implemented various MPI versions(both one-sided and two sided) and GASPI versions of this kernel.  
 -	MPI bulk synchronous. 
@@ -40,6 +38,27 @@ Implements a hypothetical zero communication model. Represents the theoretical l
 ## Results
 
 We have evaluated the CFD proxy on Xeon and  Xeon Phi on state of the art Infiniband FDR fat tree topology. We have used all cores (and all available threads) of a node in all implementations.  The CFD Proxy has been implemented as highly scalable hybrid OpenMP/MPI/GASPI application and usually uses  a single rank per MPI/GASPI cc-numa domain (or per Xeon Phi card).  
-The CFD proxy in principle allows to test arbitrary multgrid cycles. We here consider a 3V multgrid cycle with 3 smoother steps per mesh level (2nd lvl smoothing both up/down) and present corresponding results for all implementations in Fig.1/2. 
-On average the number of mesh points shrinks by a factor of 7.5 per multigrid mesh level. For the F6 mesh with 2 million points and 7680 threads on 32 Xeon Phi cards we hence have around 260 mesh points per thread for the first (finest level) of the mesh, around 24 mesh  points per thread for the next coarser second level of the mesh and around 5 points per thread for the third level of the mesh. 
+The CFD proxy in principle allows to test arbitrary multgrid cycles. We here consider a 3V multgrid cycle with 3 smoother steps per mesh level (2nd lvl smoothing both up/down) and present corresponding results for all implementations. 
+
+On average the number of mesh points shrinks by a factor of 7.5 per multigrid mesh level. For the F6 mesh with 2 million points and 7680 threads on 32 Xeon Phi cards we hence have around 260 mesh points per thread for the first (finest level) of the mesh, around 24 mesh  points per thread for the next coarser second level of the mesh and around 5 points per thread for the third level of the mesh.  Speedup is measured against comm_free_gradients @ 240 threads on a single Xeon Phi card. 
+
+
+We encourage the readers of this document to improve this benchmark. You may change threading modell and communication pattern, data structures,  point or face reordering,  however you like, single threaded, multithreaded, in any programming language or API  – as long as your algorithm / implementation performs the green gauss gradient reconstruction and a subsequent ghost cell exchange of the gradients everything is fine.
+In any case we  hope and suggest that you do some benchmarking on your own HPC infrastructure.  
+Ghost cell/halo exchanges are a very common use case in HPC. Providing implementations / recipes / blueprints which make optimal use of both the network capabilities and the corresponding API hence appear as a very worthwhile effort, especially since the potential implementation space has become rather large. 
+
+## Community involvement
+We  encourage the HPC community to provide new patterns or improve existing ones. No restrictions apply for either communication API or programming languages used in these improved patterns. Bonus points are granted for highly scalable implementations which also feature better programmability.
+We are happy to include all those  patterns/implementations in this CFD Proxy Release.
+
+## Related Documentation
+MPI
+http://www.mpi-forum.org/docs/mpi-3.0/mpi30-report.pdf (MPI API)
+http://www.open-mpi.org/ (MPI Release)
+http://mvapich.cse.ohio-state.edu/news/https://computing.llnl.gov/tutorials/mpi/ (Tutorial)
+GASPI 
+http://www.gpi-site.com/gpi2/gaspi/ (GASPI API )
+https://github.com/cc-hpc-itwm/GPI-2 (GPI2 release, implements GASPI)
+https://github.com/cc-hpc-itwm/GPI-2/tree/next/tutorial (Tutorial)
+
 
